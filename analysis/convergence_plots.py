@@ -10,57 +10,53 @@ os.makedirs(FIGURES_DIR, exist_ok=True)
 
 def plot_convergence(csv_file, title, output_name):
     """
-    Gera gráfico de convergência (melhor e média por geração),
-    agregando múltiplas execuções pela média.
+    Gera gráfico de convergência (melhor e média por geração).
     """
-    df = pd.read_csv(os.path.join(RESULTS_DIR, csv_file))
+    path = os.path.join(RESULTS_DIR, csv_file)
+    
+    if not os.path.exists(path):
+        print(f"[ERRO] Arquivo não encontrado: {path}")
+        print("Certifique-se de rodar 'python -m experiments.run_convergence_data' primeiro.")
+        return
 
-    # Média por geração considerando todas as execuções
-    grouped = df.groupby("generation").agg({
-        "best_cost": "mean",
-        "avg_cost": "mean"
-    }).reset_index()
+    df = pd.read_csv(path)
 
-    plt.figure(figsize=(9, 6))
-    plt.plot(grouped["generation"], grouped["best_cost"], label="Melhor solução")
-    plt.plot(grouped["generation"], grouped["avg_cost"], label="Média da população")
+    plt.figure(figsize=(10, 6))
+    plt.plot(df["generation"], df["best_cost"], label="Melhor Solução (Best)", color="blue", linewidth=2)
+    plt.plot(df["generation"], df["avg_cost"], label="Média da População (Avg)", color="orange", linestyle="--", alpha=0.7)
 
-    plt.xlabel("Geração")
-    plt.ylabel("Custo da Rota")
+    plt.xlabel("Geração / Iteração")
+    plt.ylabel("Custo da Rota (Distância)")
     plt.title(title)
     plt.legend()
-    plt.grid(True)
+    plt.grid(True, linestyle=':', alpha=0.6)
     plt.tight_layout()
 
-    plt.savefig(os.path.join(FIGURES_DIR, output_name))
+    output_path = os.path.join(FIGURES_DIR, output_name)
+    plt.savefig(output_path)
     plt.close()
+    print(f"[PLOT] Gráfico salvo em: {output_path}")
 
 
 if __name__ == "__main__":
 
-    # 🔹 AG — Convergência com elitismo (exemplo)
+    # 1. GA com Elitismo
     plot_convergence(
         csv_file="ga_st70_elitism_convergence.csv",
-        title="AG – Convergência com Elitismo (st70)",
+        title="Convergência AG - Com Elitismo (st70)",
         output_name="convergence_ag_elitism_st70.png"
     )
 
-    # 🔹 AG — Convergência sem elitismo (exemplo)
+    # 2. GA sem Elitismo
     plot_convergence(
         csv_file="ga_st70_no_elitism_convergence.csv",
-        title="AG – Convergência sem Elitismo (st70)",
+        title="Convergência AG - Sem Elitismo (st70)",
         output_name="convergence_ag_no_elitism_st70.png"
     )
 
-    # 🔹 (Opcional) AG — Seleção torneio vs roleta
+    # 3. ACO
     plot_convergence(
-        csv_file="ga_st70_tournament_convergence.csv",
-        title="AG – Convergência (Seleção por Torneio)",
-        output_name="convergence_ag_tournament_st70.png"
-    )
-
-    plot_convergence(
-        csv_file="ga_st70_roulette_convergence.csv",
-        title="AG – Convergência (Seleção por Roleta)",
-        output_name="convergence_ag_roulette_st70.png"
+        csv_file="aco_st70_convergence.csv",
+        title="Convergência ACO (st70)",
+        output_name="convergence_aco_st70.png"
     )

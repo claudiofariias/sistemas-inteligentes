@@ -1,0 +1,50 @@
+============================================================
+TESTE T: AG - Selecao
+Arquivo: ga_st70_analysis2.csv
+Comparacao: 'value' == torneio  vs  roleta
+Medias: A=803.85 vs B=1427.83
+Estatistica t = -37.2311
+p-value = 0.000000
+Conclusao: Diferenca ESTATISTICAMENTE SIGNIFICATIVA (alpha = 5%).
+============================================================
+
+============================================================
+TESTE T: AG - Populacao (50 vs 100)
+Arquivo: ga_st70_analysis1.csv
+Comparacao: 'value' == 50_300  vs  100_300
+Medias: A=1140.81 vs B=955.35
+Estatistica t = 13.6568
+p-value = 0.000000
+Conclusao: Diferenca ESTATISTICAMENTE SIGNIFICATIVA (alpha = 5%).
+============================================================
+
+============================================================
+TESTE T: ACO - Parametro Alpha (1.0 vs 2.0)
+Arquivo: aco_st70_analysis.csv
+Comparacao: 'value' == 1.0_5.0  vs  2.0_5.0
+Medias: A=711.97 vs B=728.41
+Estatistica t = -6.5459
+p-value = 0.000000
+Conclusao: Diferenca ESTATISTICAMENTE SIGNIFICATIVA (alpha = 5%).
+============================================================
+
+============================================================
+TESTE T: AG - Operador de Mutacao (Inversion vs Swap)
+Arquivo: ga_st70_analysis3.csv
+Comparacao: 'mutation_type' == inversion  vs  swap
+Medias: A=964.85 vs B=1326.16
+Estatistica t = -13.4399
+p-value = 0.000000
+Conclusao: Diferenca ESTATISTICAMENTE SIGNIFICATIVA (alpha = 5%).
+============================================================
+
+============================================================
+TESTE T: AG - Elitismo (Sem Elitismo vs 5%)
+Arquivo: ga_st70_analysis4.csv
+Comparacao: 'elite_rate' == 0.0  vs  0.05
+Medias: A=927.37 vs B=852.51
+Estatistica t = 7.3724
+p-value = 0.000000
+Conclusao: Diferenca ESTATISTICAMENTE SIGNIFICATIVA (alpha = 5%).
+============================================================
+
