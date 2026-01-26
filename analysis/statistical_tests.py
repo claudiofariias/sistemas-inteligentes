@@ -21,6 +21,7 @@ from scipy.stats import ttest_ind
 
 RESULTS_DIR = "results/logs/"
 
+
 def t_test_from_csv(csv_file, value_a, value_b, label, col_name="value"):
     """
     Realiza e imprime o resultado do teste t-student entre dois grupos de dados.
@@ -33,7 +34,7 @@ def t_test_from_csv(csv_file, value_a, value_b, label, col_name="value"):
         col_name (str): Nome da coluna no CSV usada para filtrar os grupos.
     """
     path = os.path.join(RESULTS_DIR, csv_file)
-    
+
     # 1. Verificação de existência do arquivo
     if not os.path.exists(path):
         print(f"[ERRO] Arquivo não encontrado: {csv_file}. Pulando teste '{label}'.")
@@ -43,7 +44,6 @@ def t_test_from_csv(csv_file, value_a, value_b, label, col_name="value"):
     df = pd.read_csv(path)
 
     # 2. Filtragem dos Grupos
-    # Convertemos para string para garantir comparação correta (evita erros float vs string)
     try:
         group_a = df[df[col_name].astype(str) == str(value_a)]["best_cost"]
         group_b = df[df[col_name].astype(str) == str(value_b)]["best_cost"]
@@ -53,7 +53,7 @@ def t_test_from_csv(csv_file, value_a, value_b, label, col_name="value"):
 
     # 3. Verificação de integridade dos dados
     if len(group_a) == 0 or len(group_b) == 0:
-        print(f"[AVISO] Um dos grupos está vazio para '{label}'. Verifique os valores {value_a} e {value_b}.")
+        print(f"[AVISO] Um dos grupos está vazio para '{label}'.")
         return
 
     # 4. Execução do Teste Estatístico (Welch's t-test)
@@ -68,10 +68,43 @@ def t_test_from_csv(csv_file, value_a, value_b, label, col_name="value"):
     print(f"Estatistica t = {t_stat:.4f}")
     print(f"p-value = {p_value:.6f}")
 
-    # Conclusão baseada no nível de significância alpha = 0.05
     if p_value < 0.05:
         print("Conclusao: Diferenca ESTATISTICAMENTE SIGNIFICATIVA (alpha = 5%).")
-        # Dica: Se t_stat for negativo, A < B (A é melhor em minimização)
+    else:
+        print("Conclusao: NAO ha diferenca estatisticamente significativa.")
+    print("=" * 60)
+    print()
+
+
+def t_test_between_algorithms(csv_file_a, csv_file_b, label):
+    """
+    Realiza teste t-student (Welch) entre dois algoritmos diferentes,
+    usando seus respectivos arquivos de escalabilidade.
+    """
+    path_a = os.path.join(RESULTS_DIR, csv_file_a)
+    path_b = os.path.join(RESULTS_DIR, csv_file_b)
+
+    if not os.path.exists(path_a) or not os.path.exists(path_b):
+        print(f"[AVISO] Arquivos nao encontrados para o teste '{label}'.")
+        return
+
+    df_a = pd.read_csv(path_a)
+    df_b = pd.read_csv(path_b)
+
+    group_a = df_a["best_cost"]
+    group_b = df_b["best_cost"]
+
+    t_stat, p_value = ttest_ind(group_a, group_b, equal_var=False)
+
+    print("=" * 60)
+    print(f"TESTE T ENTRE ALGORITMOS: {label}")
+    print(f"Arquivos: {csv_file_a} vs {csv_file_b}")
+    print(f"Medias: A={group_a.mean():.2f} vs B={group_b.mean():.2f}")
+    print(f"Estatistica t = {t_stat:.4f}")
+    print(f"p-value = {p_value:.6f}")
+
+    if p_value < 0.05:
+        print("Conclusao: Diferenca ESTATISTICAMENTE SIGNIFICATIVA (alpha = 5%).")
     else:
         print("Conclusao: NAO ha diferenca estatisticamente significativa.")
     print("=" * 60)
@@ -79,10 +112,11 @@ def t_test_from_csv(csv_file, value_a, value_b, label, col_name="value"):
 
 
 if __name__ == "__main__":
-    # Executa a bateria de testes definida para o relatório
+    # --------------------------------------------------------------
+    # TESTES INTERNOS DOS ALGORITMOS (VALIDAÇÃO DE OPERADORES)
+    # --------------------------------------------------------------
 
     # 1. AG — Seleção: Torneio vs Roleta
-    # Hipótese: Torneio deve ser superior (menor média).
     t_test_from_csv(
         csv_file="ga_st70_analysis2.csv",
         value_a="torneio",
@@ -92,7 +126,6 @@ if __name__ == "__main__":
     )
 
     # 2. AG — População: Impacto do aumento de tamanho
-    # Hipótese: População maior (100) encontra soluções melhores que a pequena (50).
     t_test_from_csv(
         csv_file="ga_st70_analysis1.csv",
         value_a="50_300",
@@ -101,8 +134,7 @@ if __name__ == "__main__":
         col_name="value"
     )
 
-    # 3. ACO — Parâmetros: Sensibilidade ao Alpha (Feromônio)
-    # Hipótese: Alpha muito alto pode degradar a solução (estagnação).
+    # 3. ACO — Parâmetros: Sensibilidade ao Alpha
     t_test_from_csv(
         csv_file="aco_st70_analysis.csv",
         value_a="1.0_5.0",
@@ -112,8 +144,6 @@ if __name__ == "__main__":
     )
 
     # 4. AG — Mutação: Comparação de Operadores
-    # Hipótese: Inversão (similar ao 2-opt) deve superar o Swap.
-    # Nota: Precisamos filtrar pela coluna específica 'mutation_type'
     t_test_from_csv(
         csv_file="ga_st70_analysis3.csv",
         value_a="inversion",
@@ -123,11 +153,32 @@ if __name__ == "__main__":
     )
 
     # 5. AG — Elitismo: Validação da estratégia
-    # Hipótese: Elitismo (5%) é significativamente melhor que nenhum (0%).
     t_test_from_csv(
         csv_file="ga_st70_analysis4.csv",
         value_a="0.0",
         value_b="0.05",
         label="AG - Elitismo (Sem Elitismo vs 5%)",
         col_name="elite_rate"
+    )
+
+    # --------------------------------------------------------------
+    # TESTES ENTRE ALGORITMOS (COMPARAÇÃO FINAL)
+    # --------------------------------------------------------------
+
+    t_test_between_algorithms(
+        csv_file_a="ga_scalability.csv",
+        csv_file_b="aco_scalability.csv",
+        label="GA vs ACO"
+    )
+
+    t_test_between_algorithms(
+        csv_file_a="ga_scalability.csv",
+        csv_file_b="sa_scalability.csv",
+        label="GA vs SA"
+    )
+
+    t_test_between_algorithms(
+        csv_file_a="aco_scalability.csv",
+        csv_file_b="sa_scalability.csv",
+        label="ACO vs SA"
     )

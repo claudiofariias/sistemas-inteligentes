@@ -1,6 +1,6 @@
-# Comparação de Meta-heurísticas para o TSP: Algoritmo Genético vs. Otimização por Colônia de Formigas
+# Comparação de Meta-heurísticas para o TSP: Algoritmo Genético, Colônia de Formigas e Simulated Annealing
 
-Este projeto implementa e compara duas das meta-heurísticas bioinspiradas mais populares — **Algoritmo Genético (AG)** e **Otimização por Colônia de Formigas (ACO)** — aplicadas ao clássico **Problema do Caixeiro Viajante (TSP)**.
+Este projeto implementa e compara três meta-heurísticas amplamente utilizadas para problemas de otimização combinatória — **Algoritmo Genético (AG)**, **Otimização por Colônia de Formigas (ACO)** e **Simulated Annealing (SA)** — aplicadas ao clássico **Problema do Caixeiro Viajante (TSP)**.
 
 O objetivo é analisar o desempenho de ambos os algoritmos em termos de qualidade da solução (custo da rota) e tempo de execução, variando parâmetros críticos e utilizando instâncias padronizadas da biblioteca TSPLIB.
 
@@ -12,7 +12,8 @@ O código está organizado de forma modular para separar a lógica dos algoritmo
 
 * **`core/`**: Funcionalidades essenciais (leitura de arquivos `.tsp`, cálculo de distância euclidiana, função de custo).
 * **`genetic_algorithm/`**: Implementação completa do AG (população, seleção, cruzamento OX/PMX, mutação Swap/Inversion, elitismo).
-* **`second_algorithm/`**: Implementação completa do ACO (formigas, matriz de feromônios, heurística de visibilidade).
+* **`second_algorithm/`**: Implementação completa do ACO (formigas, matriz de feromônios, heurística).
+* **`third_algorithm/`**: Implementação do Simulated Annealing (busca local, resfriamento, operadores de vizinhança).
 * **`experiments/`**: Scripts de execução em lote. Responsáveis por rodar os algoritmos repetidamente (30x) e gerar logs de dados.
 * **`analysis/`**: Scripts de visualização e estatística. Geram gráficos (Boxplots, Linhas, Mapas) e testes de hipótese (Teste T).
 * **`data/`**: Diretório onde devem ser colocados os arquivos de instância (`.tsp`).
@@ -70,20 +71,24 @@ python -m experiments.run_ga_analysis_4
 # Análise Paramétrica: Peso do Feromônio (Alpha) e da Heurística (Beta)
 python -m experiments.run_aco_analysis
 ```
+**3. Calibragem do Simulated Annealing (SA):**
+```bash
+# Análise Paramétrica: Vizinhança (swap vs inversion) e Cooling Rate
+python -m experiments.run_sa_analysis
+```
 
-**3. Coleta de Dados de Convergência:**
+**4. Coleta de Dados de Convergência:**
 ```bash
 # Gera o histórico passo-a-passo (geração a geração) para os gráficos de linha
 python -m experiments.run_convergence_data
 ```
 
-**4. Comparação Final e Escalabilidade:**
+**5. Comparação Final e Escalabilidade:**
 ```bash
-# Executa o AG nas instâncias st70, eil101 e ch130
+# Executa AG, ACO e SA nas instâncias st70, eil101 e ch130
 python -m experiments.run_scalability
-
-# Executa o ACO nas mesmas instâncias para comparação direta
 python -m experiments.run_final_comparison_aco
+python -m experiments.run_final_comparison_sa
 ```
 
 ### Fase 2: Análise de Resultados (Geração de Gráficos)
@@ -113,7 +118,7 @@ python -m analysis.statistical_tests
 
 ### 📊 Resultados Esperados
 Ao final da execução, verifique a pasta `results/figures/`. Você encontrará:
-1. `boxplot_*.png`: Comparações de desempenho (ex: Elitismo vs Sem Elitismo, AG vs ACO).
+1. `boxplot_*.png`: Comparações de desempenho e robustez (AG vs ACO vs SA).
 2. `convergence_*.png`: Gráficos mostrando a velocidade de aprendizado dos algoritmos.
 3. `map_route_*.png`: Desenhos das rotas otimizadas sobre as coordenadas das cidades.
 
